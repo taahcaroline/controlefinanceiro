@@ -1,0 +1,85 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Cadastrar orçamento</h2>
+
+    <div class="card shadow-sm p-4">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.categoria.id_for_label }}" class="form-label">
+                        Categoria:
+                    </label>
+                    {{ form.categoria }}
+                    {% for erro in form.categoria.errors %}
+                        <div class="text-danger small">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.limite.id_for_label }}" class="form-label">
+                        Limite do orçamento:
+                    </label>
+                    {{ form.limite }}
+                    {% for erro in form.limite.errors %}
+                        <div class="text-danger small">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.mes.id_for_label }}" class="form-label">
+                        Mês:
+                    </label>
+                    {{ form.mes }}
+                    {% for erro in form.mes.errors %}
+                        <div class="text-danger small">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.ano.id_for_label }}" class="form-label">
+                        Ano:
+                    </label>
+                    {{ form.ano }}
+                    {% for erro in form.ano.errors %}
+                        <div class="text-danger small">{{ erro }}</div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-cadastro">
+                    Cadastrar orçamento
+                </button>
+
+                <a href="{% url 'orcamentos' %}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

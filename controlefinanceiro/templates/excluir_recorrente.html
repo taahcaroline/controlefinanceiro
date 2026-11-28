@@ -1,0 +1,65 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Excluir recorrência</h2>
+
+    <div class="item-form border rounded p-4">
+
+        <p>Tem certeza de que deseja excluir esta movimentação recorrente?</p>
+
+        <div class="mb-3">
+            <p><strong>Descrição:</strong> {{ recorrente.descricao }}</p>
+
+            <p><strong>Categoria:</strong> {{ recorrente.categoria.nome }}</p>
+
+            <p><strong>Tipo:</strong> {{ recorrente.get_tipo_display }}</p>
+
+            <p><strong>Valor:</strong> R$ {{ recorrente.valor }}</p>
+
+            <p><strong>Frequência:</strong> {{ recorrente.get_frequencia_display }}</p>
+
+            <p><strong>Data de início:</strong> {{ recorrente.data_inicio|date:"d/m/Y" }}</p>
+
+            <p><strong>Próxima data:</strong> {{ recorrente.proxima_data|date:"d/m/Y" }}</p>
+
+            <p>
+                <strong>Data final:</strong>
+                {% if recorrente.data_fim %}
+                    {{ recorrente.data_fim|date:"d/m/Y" }}
+                {% else %}
+                    Sem data final
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {% if recorrente.ativa %}
+                    Ativa
+                {% else %}
+                    Inativa
+                {% endif %}
+            </p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Sim, excluir
+            </button>
+
+            <a href="{% url 'recorrentes' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

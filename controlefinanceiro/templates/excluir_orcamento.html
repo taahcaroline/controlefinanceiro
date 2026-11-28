@@ -1,0 +1,43 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Excluir orçamento</h2>
+
+    <div class="item-form border rounded p-4">
+
+        <p>Tem certeza de que deseja excluir este orçamento?</p>
+
+        <p>
+            <strong>Categoria:</strong> {{ orcamento.categoria.nome }}
+        </p>
+
+        <p>
+            <strong>Período:</strong> {{ orcamento.mes }}/{{ orcamento.ano }}
+        </p>
+
+        <p>
+            <strong>Limite:</strong> R$ {{ orcamento.limite }}
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Sim, excluir
+            </button>
+
+            <a href="{% url 'orcamentos' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

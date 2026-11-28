@@ -1,0 +1,89 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Editar recorrência</h2>
+    </div>
+
+    <div class="item-form border rounded p-4">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Descrição:</label>
+                {{ form.descricao }}
+                {{ form.descricao.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Categoria:</label>
+                {{ form.categoria }}
+                {{ form.categoria.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tipo:</label>
+                {{ form.tipo }}
+                {{ form.tipo.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Valor (R$):</label>
+                {{ form.valor }}
+                {{ form.valor.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Frequência:</label>
+                {{ form.frequencia }}
+                {{ form.frequencia.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Data de início:</label>
+                {{ form.data_inicio }}
+                {{ form.data_inicio.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Próxima data:</label>
+                {{ form.proxima_data }}
+                {{ form.proxima_data.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Data final:</label>
+                {{ form.data_fim }}
+                {{ form.data_fim.errors }}
+            </div>
+
+            <div class="form-check mb-3">
+                {{ form.ativa }}
+                <label class="form-check-label">
+                    Recorrência ativa
+                </label>
+                {{ form.ativa.errors }}
+            </div>
+
+            {{ form.non_field_errors }}
+
+            <button type="submit" class="btn btn-cadastro">
+                Salvar alterações
+            </button>
+
+            <a href="{% url 'recorrentes' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

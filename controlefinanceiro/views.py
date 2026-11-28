@@ -3,13 +3,15 @@ from pyexpat.errors import messages
 
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils.timezone import localdate
+from django.utils import timezone
 
-from controlefinanceiro.models import Categoria, Movimentacao
-from .forms import CategoriaForm, ReceitaForm, CadastroUsuarioForm, LoginForm, DespesaForm
+from controlefinanceiro.models import Categoria, Movimentacao, Orcamento, Recorrentes
+from .forms import CategoriaForm, ReceitaForm, CadastroUsuarioForm, LoginForm, DespesaForm, OrcamentoForm, RecorrentesForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from django.db.models import Q
+from django.contrib import messages as django_messages
+from django.db.models import Q, Sum
+
 
 
 
@@ -373,4 +375,268 @@ def categorias(request):
         {'categorias': categorias}
     )
 
-    
+
+# =================================
+# ORÇAMENTOS
+# =================================
+
+
+
+@login_required
+def orcamentos(request):
+
+    hoje = timezone.localdate()
+
+    orcamentos = Orcamento.objects.filter(
+        usuario=request.user,
+        mes=hoje.month,
+        ano=hoje.year
+    ).select_related('categoria')
+
+    for orcamento in orcamentos:
+
+        gasto = Movimentacao.objects.filter(
+            usuario=request.user,
+            categoria=orcamento.categoria,
+            tipo='D',
+            data__month=orcamento.mes,
+            data__year=orcamento.ano
+        ).aggregate(
+            total=Sum('valor')
+        )['total'] or 0
+
+        orcamento.gasto = gasto
+
+        percentual = (gasto / orcamento.limite) * 100
+
+        orcamento.percentual = percentual
+
+        orcamento.percentual_barra = min(
+            float(percentual),
+            100
+        )
+
+        orcamento.restante = orcamento.limite - gasto
+
+    return render(request, 'orcamentos.html', {
+        'orcamentos': orcamentos
+    })
+
+
+@login_required
+def cadastrar_orcamento(request):
+
+    if request.method == 'POST':
+        form = OrcamentoForm(
+            request.POST,
+            usuario=request.user
+        )
+
+        if form.is_valid():
+            orcamento = form.save(commit=False)
+            orcamento.usuario = request.user
+            orcamento.save()
+
+            django_messages.success(
+                request,
+                'Orçamento cadastrado com sucesso!'
+            )
+
+            return redirect('orcamentos')
+
+    else:
+        form = OrcamentoForm(usuario=request.user)
+
+    return render(
+        request,
+        'cadastrar_orcamento.html',
+        {'form': form}
+    )
+
+
+@login_required
+def editar_orcamento(request, orcamento_id):
+
+    orcamento = get_object_or_404(
+        Orcamento,
+        id=orcamento_id,
+        usuario=request.user
+    )
+
+    if request.method == 'POST':
+        form = OrcamentoForm(
+            request.POST,
+            instance=orcamento,
+            usuario=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+
+            django_messages.success(
+                request,
+                'Orçamento atualizado com sucesso!'
+            )
+
+            return redirect('orcamentos')
+
+    else:
+        form = OrcamentoForm(
+            instance=orcamento,
+            usuario=request.user
+        )
+
+    return render(
+        request,
+        'editar_orcamento.html',
+        {
+            'form': form,
+            'orcamento': orcamento
+        }
+    )
+
+
+@login_required
+def excluir_orcamento(request, orcamento_id):
+
+    orcamento = get_object_or_404(
+        Orcamento,
+        id=orcamento_id,
+        usuario=request.user
+    )
+
+    if request.method == 'POST':
+        orcamento.delete()
+
+        django_messages.success(
+            request,
+            'Orçamento excluído com sucesso!'
+        )
+
+        return redirect('orcamentos')
+
+    return render(
+        request,
+        'excluir_orcamento.html',
+        {'orcamento': orcamento}
+    )
+
+
+
+
+
+# =================================
+# MOVIMENTAÇÕES RECORRENTES
+# =================================
+
+@login_required
+def recorrentes(request):
+
+    recorrencias = Recorrentes.objects.filter(
+        usuario=request.user
+    ).select_related('categoria')
+
+    return render(
+        request,
+        'recorrentes.html',
+        {'recorrencias': recorrencias}
+    )
+
+
+@login_required
+def cadastrar_recorrente(request):
+
+    if request.method == 'POST':
+        form = RecorrentesForm(
+            request.POST,
+            usuario=request.user
+        )
+
+        if form.is_valid():
+            recorrente = form.save(commit=False)
+            recorrente.usuario = request.user
+            recorrente.save()
+
+            django_messages.success(
+                request,
+                'Movimentação recorrente cadastrada com sucesso!'
+            )
+
+            return redirect('recorrentes')
+
+    else:
+        form = RecorrentesForm(usuario=request.user)
+
+    return render(
+        request,
+        'cadastrar_recorrente.html',
+        {'form': form}
+    )
+
+
+@login_required
+def editar_recorrente(request, recorrente_id):
+
+    recorrente = get_object_or_404(
+        Recorrentes,
+        id=recorrente_id,
+        usuario=request.user
+    )
+
+    if request.method == 'POST':
+        form = RecorrentesForm(
+            request.POST,
+            instance=recorrente,
+            usuario=request.user
+        )
+
+        if form.is_valid():
+            form.save()
+
+            django_messages.success(
+                request,
+                'Movimentação recorrente atualizada com sucesso!'
+            )
+
+            return redirect('recorrentes')
+
+    else:
+        form = RecorrentesForm(
+            instance=recorrente,
+            usuario=request.user
+        )
+
+    return render(
+        request,
+        'editar_recorrente.html',
+        {
+            'form': form,
+            'recorrente': recorrente
+        }
+    )
+
+
+@login_required
+def excluir_recorrente(request, recorrente_id):
+
+    recorrente = get_object_or_404(
+        Recorrentes,
+        id=recorrente_id,
+        usuario=request.user
+    )
+
+    if request.method == 'POST':
+        recorrente.delete()
+
+        django_messages.success(
+            request,
+            'Movimentação recorrente excluída com sucesso!'
+        )
+
+        return redirect('recorrentes')
+
+    return render(
+        request,
+        'excluir_recorrente.html',
+        {'recorrente': recorrente}
+    )

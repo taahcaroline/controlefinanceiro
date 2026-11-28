@@ -61,3 +61,15 @@ nav a{
     color: #ffffff !important;
     opacity: 0.9;
 }
+
+.btn-despesa {
+    background: #5e0404;
+    background: linear-gradient(56deg,rgba(94, 4, 4, 1) 0%, rgba(176, 11, 52, 1) 41%, rgba(227, 118, 118, 1));
+    color: #ffffff !important;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 16px;
+    font-weight: 600;
+
+    border: none;
+    text-decoration: bold;
+}

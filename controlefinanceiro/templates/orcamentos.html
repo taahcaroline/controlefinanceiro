@@ -1,0 +1,121 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Meus orçamentos</h2>
+
+    {% for orcamento in orcamentos %}
+
+        <div class="mb-4">
+
+            <h5>{{ orcamento.categoria.nome }}</h5>
+
+            <div class="d-flex justify-content-between mb-1">
+
+                <span>
+                    R$ {{ orcamento.gasto|floatformat:2 }}
+                    / R$ {{ orcamento.limite|floatformat:2 }}
+                </span>
+
+                <strong>
+                    {{ orcamento.percentual|floatformat:1 }}%
+                </strong>
+
+            </div>
+
+            {% if orcamento.percentual >= 100 %}
+
+                {% with cor="bg-danger" percentual_barra=100 %}
+                    {% include 'barra_orcamento.html' %}
+                {% endwith %}
+
+            {% elif orcamento.percentual >= 80 %}
+
+                {% with cor="bg-warning" percentual_barra=orcamento.percentual_barra %}
+                    {% include 'barra_orcamento.html' %}
+                {% endwith %}
+
+            {% else %}
+
+                {% with cor="bg-success" percentual_barra=orcamento.percentual_barra %}
+                    {% include 'barra_orcamento.html' %}
+                {% endwith %}
+
+            {% endif %}
+
+            <small class="text-muted">
+
+                {% if orcamento.restante >= 0 %}
+
+                    Restam R$ {{ orcamento.restante|floatformat:2 }}
+
+                {% else %}
+
+                    Limite ultrapassado em R$ {{ orcamento.restante|stringformat:".2f"|cut:"-" }}
+
+                {% endif %}
+
+            </small>
+
+            {% if orcamento.percentual >= 100 %}
+
+                <div class="alert alert-danger mt-2">
+                    Você ultrapassou o limite deste orçamento!
+                </div>
+
+            {% elif orcamento.percentual >= 80 %}
+
+                <div class="alert alert-warning mt-2">
+                    Atenção! Você está se aproximando do limite deste orçamento.
+                </div>
+
+            {% endif %}
+
+            <!-- Botões de ações -->
+
+            <div class="d-flex gap-2 mt-3">
+
+                <a href="{% url 'editar_orcamento' orcamento.pk %}"
+                   class="btn btn-sm btn-outline-primary">
+                    Editar
+                </a>
+
+                <a href="{% url 'excluir_orcamento' orcamento.pk %}"
+                   class="btn btn-sm btn-outline-danger">
+                    Excluir
+                </a>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <p class="text-muted">
+            Você ainda não possui orçamentos cadastrados para este mês.
+        </p>
+
+    {% endfor %}
+
+    <!-- Botões inferiores -->
+
+    <div class="d-flex gap-2 mt-3">
+
+        <a href="{% url 'cadastrar_orcamento' %}" class="btn btn-cadastro">
+            Cadastrar orçamento
+        </a>
+
+        <a href="{% url 'orcamentos' %}" class="btn btn-secondary">
+            Voltar
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

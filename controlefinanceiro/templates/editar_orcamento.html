@@ -1,0 +1,55 @@
+
+{% extends 'index.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Editar orçamento</h2>
+
+    <div class="item-form border rounded p-4">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Categoria:</label>
+                {{ form.categoria }}
+                {{ form.categoria.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mês:</label>
+                {{ form.mes }}
+                {{ form.mes.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Ano:</label>
+                {{ form.ano }}
+                {{ form.ano.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Limite (R$):</label>
+                {{ form.limite }}
+                {{ form.limite.errors }}
+            </div>
+
+            {{ form.non_field_errors }}
+
+            <button type="submit" class="btn btn-cadastro">
+                Salvar alterações
+            </button>
+
+            <a href="{% url 'orcamentos' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

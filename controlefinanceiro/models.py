@@ -1,12 +1,10 @@
-from django.db import models
 
-# Create your models here.
 
 from django.db import models
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
-
+from django.core.exceptions import ValidationError
 
 # =================================
 # CATEGORIAS
@@ -115,7 +113,8 @@ class Movimentacao(models.Model):
 # ORÇAMENTO MENSAL
 # =================================
 
-class Budget(models.Model):
+
+class Orcamento(models.Model):
 
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -130,10 +129,18 @@ class Budget(models.Model):
     )
 
     mes = models.PositiveSmallIntegerField(
-        validators=[MinValueValidator(1), MaxValueValidator(12)]
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(12)
+        ]
     )
 
-    ano = models.PositiveSmallIntegerField()
+    ano = models.PositiveSmallIntegerField(
+        validators=[
+            MinValueValidator(2020),
+            MaxValueValidator(2100)
+        ]
+    )
 
     limite = models.DecimalField(
         max_digits=12,
@@ -142,12 +149,28 @@ class Budget(models.Model):
     )
 
     class Meta:
+        ordering = ['-ano', '-mes', 'categoria__nome']
+
         constraints = [
             models.UniqueConstraint(
                 fields=['usuario', 'categoria', 'mes', 'ano'],
                 name='orcamento_unico_categoria_periodo'
             )
         ]
+
+    def clean(self):
+        super().clean()
+
+        if self.categoria_id and self.usuario_id:
+            if self.categoria.usuario_id != self.usuario_id:
+                raise ValidationError(
+                    'A categoria não pertence a este usuário.'
+                )
+
+            if self.categoria.tipo != 'D':
+                raise ValidationError(
+                    'O orçamento só pode ser associado a uma categoria de despesa.'
+                )
 
     def __str__(self):
         return f'{self.categoria.nome} - {self.mes}/{self.ano}'
@@ -157,7 +180,8 @@ class Budget(models.Model):
 # MOVIMENTAÇÕES RECORRENTES
 # =================================
 
-class RecurringTransaction(models.Model):
+
+class Recorrentes(models.Model):
 
     FREQUENCIAS = [
         ('S', 'Semanal'),
@@ -206,15 +230,45 @@ class RecurringTransaction(models.Model):
 
     ativa = models.BooleanField(default=True)
 
+    class Meta:
+        ordering = ['proxima_data', 'descricao']
+
+    def clean(self):
+        super().clean()
+
+        if self.categoria_id and self.usuario_id:
+            if self.categoria.usuario_id != self.usuario_id:
+                raise ValidationError(
+                    'A categoria não pertence a este usuário.'
+                )
+
+            if self.categoria.tipo != self.tipo:
+                raise ValidationError(
+                    'O tipo da recorrência deve corresponder ao tipo da categoria.'
+                )
+
+        if self.data_inicio and self.proxima_data:
+            if self.proxima_data < self.data_inicio:
+                raise ValidationError(
+                    'A próxima data não pode ser anterior à data de início.'
+                )
+
+        if self.data_fim and self.data_inicio:
+            if self.data_fim < self.data_inicio:
+                raise ValidationError(
+                    'A data final não pode ser anterior à data de início.'
+                )
+
     def __str__(self):
         return self.descricao
+
 
 
 # =================================
 # NOTIFICAÇÕES
 # =================================
 
-class Notification(models.Model):
+class Notificacoes(models.Model):
 
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL,
