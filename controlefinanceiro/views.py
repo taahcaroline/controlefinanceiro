@@ -387,10 +387,13 @@ def orcamentos(request):
 
     hoje = timezone.localdate()
 
+    mes = int(request.GET.get('mes', hoje.month))
+    ano = int(request.GET.get('ano', hoje.year))
+
     orcamentos = Orcamento.objects.filter(
         usuario=request.user,
-        mes=hoje.month,
-        ano=hoje.year
+        mes=mes,
+        ano=ano
     ).select_related('categoria')
 
     for orcamento in orcamentos:
@@ -407,19 +410,42 @@ def orcamentos(request):
 
         orcamento.gasto = gasto
 
-        percentual = (gasto / orcamento.limite) * 100
+        percentual = (
+            (gasto / orcamento.limite) * 100
+            if orcamento.limite else 0
+        )
 
         orcamento.percentual = percentual
 
         orcamento.percentual_barra = min(
-            float(percentual),
-            100
+            float(percentual), 100
         )
 
         orcamento.restante = orcamento.limite - gasto
 
+    meses = [
+        (1, 'Janeiro'),
+        (2, 'Fevereiro'),
+        (3, 'Março'),
+        (4, 'Abril'),
+        (5, 'Maio'),
+        (6, 'Junho'),
+        (7, 'Julho'),
+        (8, 'Agosto'),
+        (9, 'Setembro'),
+        (10, 'Outubro'),
+        (11, 'Novembro'),
+        (12, 'Dezembro'),
+    ]
+
+    anos = range(2024, hoje.year + 3)
+
     return render(request, 'orcamentos.html', {
-        'orcamentos': orcamentos
+        'orcamentos': orcamentos,
+        'mes': mes,
+        'ano': ano,
+        'meses': meses,
+        'anos': anos,
     })
 
 

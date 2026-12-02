@@ -35,9 +35,10 @@
 }
 
 nav a{
-    font-family: "Nunito", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 18px;
-    text-decoration: none;
+    font-weight: 500;
+    text-decoration: medium;
 }
 
 .btn-cadastro {
@@ -49,9 +50,9 @@ nav a{
     );
 
     color: #ffffff !important;
-    font-family: "Nunito", sans-serif !important;
+    font-family: "Inter", sans-serif !important;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
 
     border: none;
     text-decoration: bold;
@@ -72,4 +73,22 @@ nav a{
 
     border: none;
     text-decoration: bold;
+}
+
+h2, h3, h4, h5, h6 {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    text-decoration: semibold;
+}
+
+body{
+    font-family: "Inter", sans-serif;
+    text-decoration: regular;
+    font-weight: 400;
+}
+
+.tabela{
+    font-family: "Inter", sans-serif;
+    text-decoration: regular;
+    font-weight: 400;
 }

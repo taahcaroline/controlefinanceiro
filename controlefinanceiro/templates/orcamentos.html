@@ -7,8 +7,44 @@
 
     <h2 class="mb-4">Meus orçamentos</h2>
 
-    {% for orcamento in orcamentos %}
 
+<form method="GET" class="row g-2 mb-4">
+
+    <div class="col-md-3">
+        <label class="form-label">Mês:</label>
+        <select name="mes" class="form-select">
+            {% for numero, nome in meses %}
+                <option value="{{ numero }}"
+                    {% if mes == numero %}selected{% endif %}>
+                    {{ nome }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label">Ano:</label>
+        <select name="ano" class="form-select">
+            {% for a in anos %}
+                <option value="{{ a }}"
+                    {% if ano == a %}selected{% endif %}>
+                    {{ a }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-success w-100">
+            Filtrar
+        </button>
+    </div>
+
+</form>
+
+
+    {% for orcamento in orcamentos %}
+<table class="table table-striped mt-4">
         <div class="mb-4">
 
             <h5>{{ orcamento.categoria.nome }}</h5>
@@ -90,7 +126,7 @@
 
             </div>
 
-        </div>
+        </div></table>
 
         <hr>
 
