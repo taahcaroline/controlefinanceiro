@@ -1,4 +1,6 @@
 
+from datetime import timedelta
+import calendar
 
 from django.db import models
 from django.conf import settings
@@ -181,6 +183,7 @@ class Orcamento(models.Model):
 # =================================
 
 
+
 class Recorrentes(models.Model):
 
     FREQUENCIAS = [
@@ -233,10 +236,54 @@ class Recorrentes(models.Model):
     class Meta:
         ordering = ['proxima_data', 'descricao']
 
+    def calcular_proxima_data(self):
+
+        data = self.data_inicio
+
+        if self.frequencia == 'S':
+            return data + timedelta(days=7)
+
+        elif self.frequencia == 'M':
+
+            mes = data.month + 1
+            ano = data.year
+
+            if mes > 12:
+                mes = 1
+                ano += 1
+
+            dia = min(
+                data.day,
+                calendar.monthrange(ano, mes)[1]
+            )
+
+            return data.replace(
+                year=ano,
+                month=mes,
+                day=dia
+            )
+
+        elif self.frequencia == 'A':
+
+            ano = data.year + 1
+
+            dia = min(
+                data.day,
+                calendar.monthrange(ano, data.month)[1]
+            )
+
+            return data.replace(
+                year=ano,
+                day=dia
+            )
+
+        return data
+
     def clean(self):
         super().clean()
 
         if self.categoria_id and self.usuario_id:
+
             if self.categoria.usuario_id != self.usuario_id:
                 raise ValidationError(
                     'A categoria não pertence a este usuário.'
@@ -248,12 +295,14 @@ class Recorrentes(models.Model):
                 )
 
         if self.data_inicio and self.proxima_data:
+
             if self.proxima_data < self.data_inicio:
                 raise ValidationError(
                     'A próxima data não pode ser anterior à data de início.'
                 )
 
         if self.data_fim and self.data_inicio:
+
             if self.data_fim < self.data_inicio:
                 raise ValidationError(
                     'A data final não pode ser anterior à data de início.'

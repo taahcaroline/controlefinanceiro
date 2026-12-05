@@ -290,7 +290,6 @@ class RecorrentesForm(forms.ModelForm):
             'valor',
             'frequencia',
             'data_inicio',
-            'proxima_data',
             'data_fim',
             'ativa',
         ]

@@ -1,0 +1,55 @@
+{% extends "index.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Despesas Recorrentes</h2>
+    <a href="{% url 'cadastrar_recorrente' %}" class="btn btn-primary">Cadastrar Recorrente</a>
+</div>
+<div class="item-form border rounded p-3 mb-3 tabela">
+    <form method="POST">
+      {% csrf_token %}
+
+<table class="table table-striped mt-4">
+    <thead>
+        <tr>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Frequência</th>
+            <th>Data de início</th>
+            <th>Próxima data</th>
+            <th>Data final</th>
+            <th>Status</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for recorrente in recorrentes %}
+        <tr>
+            <td>{{ recorrente.descricao }}</td>
+            <td>{{ recorrente.categoria.nome }}</td>
+            <td>{{ recorrente.get_tipo_display }}</td>
+            <td>R$ {{ recorrente.valor }}</td>
+            <td>{{ recorrente.get_frequencia_display }}</td>
+            <td>{{ recorrente.data_inicio|date:"d/m/Y" }}</td>
+            <td>{{ recorrente.proxima_data|date:"d/m/Y" }}</td>
+            <td>{% if recorrente.data_fim %}{{ recorrente.data_fim|date:"d/m/Y" }}{% else %}Sem data final{% endif %}</td>
+            <td>{% if recorrente.ativa %}Ativa{% else %}Inativa{% endif %}</td>
+            <td>
+                <a href="{% url 'editar_recorrente' recorrente.id %}" class="btn btn-primary btn-sm">Editar</a>
+                <a href="{% url 'excluir_recorrente' recorrente.id %}" class="btn btn-danger btn-sm">Excluir</a>
+            </td>
+        </tr>
+        {% endfor %}
+        {% if recorrentes|length == 0 %}
+        <tr>
+            <td colspan="11" class="text-center">Nenhuma despesa recorrente cadastrada.</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+    </form>
+    </div>
+{% endblock %}

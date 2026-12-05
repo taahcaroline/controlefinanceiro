@@ -1,5 +1,5 @@
 from datetime import timedelta
-from pyexpat.errors import messages
+
 
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils.timezone import localdate
@@ -11,6 +11,9 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages as django_messages
 from django.db.models import Q, Sum
+from django.contrib import messages
+
+
 
 
 
@@ -558,34 +561,45 @@ def excluir_orcamento(request, orcamento_id):
 @login_required
 def recorrentes(request):
 
-    recorrencias = Recorrentes.objects.filter(
+    recorrentes = Recorrentes.objects.filter(
         usuario=request.user
     ).select_related('categoria')
 
     return render(
         request,
         'recorrentes.html',
-        {'recorrencias': recorrencias}
+        {'recorrentes': recorrentes}
     )
+
+
+
 
 
 @login_required
 def cadastrar_recorrente(request):
 
     if request.method == 'POST':
+
         form = RecorrentesForm(
             request.POST,
             usuario=request.user
         )
 
         if form.is_valid():
+
             recorrente = form.save(commit=False)
+
             recorrente.usuario = request.user
+
+            recorrente.proxima_data = (
+                recorrente.calcular_proxima_data()
+            )
+
             recorrente.save()
 
             django_messages.success(
                 request,
-                'Movimentação recorrente cadastrada com sucesso!'
+                'Despesa recorrente cadastrada com sucesso!'
             )
 
             return redirect('recorrentes')
@@ -598,6 +612,7 @@ def cadastrar_recorrente(request):
         'cadastrar_recorrente.html',
         {'form': form}
     )
+
 
 
 @login_required

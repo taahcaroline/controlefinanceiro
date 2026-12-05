@@ -1,0 +1,120 @@
+
+{% extends "index.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Cadastrar Despesa Recorrente</h2>
+
+        <a href="{% url 'recorrentes' %}" class="btn btn-secondary">
+            Voltar
+        </a>
+    </div>
+
+    <div class="item-form border rounded p-4 tabela">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Descrição:</label>
+                    {{ form.descricao }}
+                    {{ form.descricao.errors }}
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Categoria:</label>
+                    {{ form.categoria }}
+                    {{ form.categoria.errors }}
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Tipo:</label>
+                    {{ form.tipo }}
+                    {{ form.tipo.errors }}
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">Valor (R$):</label>
+                    {{ form.valor }}
+                    {{ form.valor.errors }}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Frequência:</label>
+                    {{ form.frequencia }}
+                    {{ form.frequencia.errors }}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Recorrência ativa:</label>
+                    <div class="form-check mt-2">
+                        {{ form.ativa }}
+                        <label class="form-check-label">
+                            Sim
+                        </label>
+                    </div>
+                    {{ form.ativa.errors }}
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">Data de início:</label>
+                    {{ form.data_inicio }}
+                    {{ form.data_inicio.errors }}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Próxima data:</label>
+                    {{ form.proxima_data }}
+                    {{ form.proxima_data.errors }}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Data final:</label>
+                    {{ form.data_fim }}
+                    {{ form.data_fim.errors }}
+                    <small class="text-muted">
+                        Opcional.
+                    </small>
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+
+                <a href="{% url 'recorrentes' %}"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Cadastrar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
